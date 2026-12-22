@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>遊戲大廳 - 極速賽道 Apex Drift</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="lobby-panel">
+    <header class="lobby-header">
+      <div>
+        <h1 style="font-size: 1.8rem; font-weight: 900;">遊戲大廳</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">選擇難度模式與你的專屬賽車</p>
+      </div>
+      <a href="index.html" class="btn-secondary">返回首頁</a>
+    </header>
+
+    <span class="section-label">1. 選擇模式</span>
+    <div class="option-grid" id="modeGrid">
+      <div class="option-card active" data-mode="rookie">
+        <div style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.3rem;">新手模式</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">輔助轉向穩定、防打滑、AI 速度溫和</div>
+      </div>
+      <div class="option-card" data-mode="pro">
+        <div style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.3rem;">熟練模式</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">高極速、真實甩尾物理、強勁 AI 對手</div>
+      </div>
+    </div>
+
+    <span class="section-label">2. 選擇賽車</span>
+    <div class="option-grid" id="carGrid">
+      <div class="option-card active" data-car="red">
+        <div class="car-swatch" style="background: #ff2a55;"></div>
+        <div style="font-weight: 800;">極速紅 GT</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">均衡操控</div>
+      </div>
+      <div class="option-card" data-car="blue">
+        <div class="car-swatch" style="background: #00d4ff;"></div>
+        <div style="font-weight: 800;">閃電藍 RS</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">靈敏過彎</div>
+      </div>
+      <div class="option-card" data-car="yellow">
+        <div class="car-swatch" style="background: #ffd000;"></div>
+        <div style="font-weight: 800;">暗夜黃 F1</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">極速優先</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>操控說明：</strong><br />
+      • <strong>螢幕操作</strong>：拖曳左下角<strong>方向盤</strong>轉向，按住右下角<strong>煞車 / 油門踏板</strong>加減速。<br />
+      • <strong>鍵盤操作</strong>：<code>W / ↑</code> 油門、<code>S / ↓</code> 煞車倒車、<code>A / D</code> 或 <code>← / →</code> 轉向。<br />
+      • <strong>最佳紀錄</strong>：<span id="bestTimeDisplay">尚無紀錄</span>
+    </div>
+
+    <div class="lobby-actions">
+      <button id="clearRecordBtn" class="btn-secondary">清除紀錄</button>
+      <button id="startRaceBtn" class="btn-primary">開始比賽</button>
+    </div>
+  </main>
+
+  <script>
+    let selectedMode = localStorage.getItem('apex_mode') || 'rookie';
+    let selectedCar = localStorage.getItem('apex_car') || 'red';
+
+    const modeCards = document.querySelectorAll('#modeGrid .option-card');
+    const carCards = document.querySelectorAll('#carGrid .option-card');
+    const bestTimeDisplay = document.getElementById('bestTimeDisplay');
+
+    function syncUI() {
+      modeCards.forEach(c => c.classList.toggle('active', c.dataset.mode === selectedMode));
+      carCards.forEach(c => c.classList.toggle('active', c.dataset.car === selectedCar));
+      const best = localStorage.getItem('apex_best_' + selectedMode);
+      bestTimeDisplay.textContent = best ? best + ' 秒' : '尚無紀錄';
+    }
+
+    modeCards.forEach(card => {
+      card.addEventListener('click', () => {
+        selectedMode = card.dataset.mode;
+        localStorage.setItem('apex_mode', selectedMode);
+        syncUI();
+      });
+    });
+
+    carCards.forEach(card => {
+      card.addEventListener('click', () => {
+        selectedCar = card.dataset.car;
+        localStorage.setItem('apex_car', selectedCar);
+        syncUI();
+      });
+    });
+
+    document.getElementById('clearRecordBtn').addEventListener('click', () => {
+      localStorage.removeItem('apex_best_rookie');
+      localStorage.removeItem('apex_best_pro');
+      syncUI();
+    });
+
+    document.getElementById('startRaceBtn').addEventListener('click', () => {
+      window.location.href = `game.html?mode=${selectedMode}&car=${selectedCar}`;
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>
